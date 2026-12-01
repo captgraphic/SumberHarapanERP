@@ -1,0 +1,1742 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Sumber Harapan — B2B ERP & Multi-Warehouse Distribution</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,300..900;1,6..12,300..900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            surface: "#f8f9ff",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-low": "#eff4ff",
+            "surface-container": "#e5eeff",
+            "surface-container-high": "#dce9ff",
+            "surface-variant": "#d3e4fe",
+            "on-surface": "#0b1c30",
+            "on-surface-variant": "#45464d",
+            primary: "#0f172a",
+            "primary-container": "#1e293b",
+            secondary: "#2563eb",
+            "secondary-fixed": "#dbe1ff",
+            "on-secondary-fixed": "#00174b",
+            emerald: { 600: "#059669", 50: "#ecfdf5", 100: "#d1fae5" },
+            amber: { 600: "#d97706", 50: "#fffbeb", 100: "#fef3c7" },
+            error: "#dc2626",
+            "error-container": "#fee2e2",
+            outline: "#76777d"
+          },
+          fontFamily: {
+            sans: ['"Nunito Sans"', "sans-serif"]
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html, body {
+      font-family: "Nunito Sans", sans-serif;
+      background-color: #f8f9ff;
+      color: #0b1c30;
+      margin: 0;
+      padding: 0;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-surface text-on-surface">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200/80 px-4 md:px-6 h-16 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="w-9 h-9 rounded-xl bg-primary text-white flex items-center justify-center font-extrabold text-sm shadow-sm flex-shrink-0">
+        SH
+      </div>
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <h1 class="font-extrabold text-base md:text-lg tracking-tight truncate">Sumber Harapan</h1>
+          <span id="fb-status-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-600">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-600 animate-pulse"></span>
+            Menghubungkan...
+          </span>
+        </div>
+        <p class="text-[11px] text-on-surface-variant truncate">Multi-Warehouse ERP • Distribusi Luar Kota • Firestore Live</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 flex-shrink-0">
+      <!-- Warehouse Global Filter -->
+      <div class="flex items-center gap-1.5 bg-surface-container-low border border-slate-200 rounded-xl px-2.5 py-1.5">
+        <span class="material-symbols-outlined text-[16px] text-secondary">warehouse</span>
+        <select id="global-warehouse-filter" class="bg-transparent text-xs font-bold text-on-surface focus:outline-none max-w-[130px]">
+          <option value="ALL">Semua Gudang</option>
+        </select>
+      </div>
+
+      <!-- Quick Master Setup Button -->
+      <button type="button" onclick="openModal('modal-master')" class="inline-flex items-center gap-1.5 bg-primary hover:bg-primary-container text-white text-xs font-bold px-3 py-2 rounded-xl shadow-sm transition active:scale-95">
+        <span class="material-symbols-outlined text-[16px]">add_circle</span>
+        <span class="hidden sm:inline">Master Data</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 md:px-6 pt-5 pb-24 space-y-6">
+
+    <!-- TAB 1: CONTROL TOWER -->
+    <section id="view-tower" class="tab-view space-y-6">
+      <!-- Zero-State Onboarding Banner (Auto-hides once data exists) -->
+      <div id="onboarding-banner" class="bg-white border border-blue-200 rounded-2xl p-4 md:p-5 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 rounded-xl bg-blue-50 text-secondary flex items-center justify-center flex-shrink-0">
+            <span class="material-symbols-outlined">rocket_launch</span>
+          </div>
+          <div>
+            <h2 class="font-extrabold text-sm md:text-base text-on-surface">Database Dimulai dari 0 (Siap Pakai)</h2>
+            <p class="text-xs text-on-surface-variant mt-0.5">Tambahkan <strong>Gudang</strong>, <strong>Barang Elektronik</strong>, <strong>Rekening Kas</strong>, dan <strong>Toko Luar Kota</strong>. Koleksi Firestore akan dibuat otomatis saat data pertama disimpan.</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
+          <button type="button" onclick="openModal('modal-master', 'warehouse')" class="flex-1 md:flex-none px-3 py-2 rounded-xl bg-secondary text-white text-xs font-bold">+ Tambah Gudang</button>
+          <button type="button" onclick="openModal('modal-master', 'product')" class="flex-1 md:flex-none px-3 py-2 rounded-xl bg-surface-container-high text-on-surface text-xs font-bold">+ Tambah Barang</button>
+        </div>
+      </div>
+
+      <!-- Executive KPI Strip -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/70 shadow-sm">
+          <div class="flex items-center justify-between text-on-surface-variant">
+            <span class="text-[11px] font-bold uppercase tracking-wider">Total Nilai Aset Stok</span>
+            <span class="material-symbols-outlined text-[18px] text-secondary">inventory</span>
+          </div>
+          <p id="kpi-asset-value" class="text-lg md:text-2xl font-extrabold tabular-nums mt-2">Rp 0</p>
+          <p id="kpi-asset-units" class="text-[11px] text-on-surface-variant mt-1 tabular-nums">0 unit tersedia & in-transit</p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/70 shadow-sm">
+          <div class="flex items-center justify-between text-on-surface-variant">
+            <span class="text-[11px] font-bold uppercase tracking-wider">Saldo Kas & Bank</span>
+            <span class="material-symbols-outlined text-[18px] text-emerald-600">account_balance</span>
+          </div>
+          <p id="kpi-cash-balance" class="text-lg md:text-2xl font-extrabold tabular-nums mt-2">Rp 0</p>
+          <p id="kpi-account-count" class="text-[11px] text-on-surface-variant mt-1">0 rekening aktif</p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/70 shadow-sm">
+          <div class="flex items-center justify-between text-on-surface-variant">
+            <span class="text-[11px] font-bold uppercase tracking-wider">Piutang Luar Kota</span>
+            <span class="material-symbols-outlined text-[18px] text-amber-600">receipt_long</span>
+          </div>
+          <p id="kpi-ar-total" class="text-lg md:text-2xl font-extrabold tabular-nums mt-2">Rp 0</p>
+          <p id="kpi-ar-split" class="text-[11px] text-on-surface-variant mt-1 tabular-nums">Lancar: Rp 0 • Macet: Rp 0</p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/70 shadow-sm">
+          <div class="flex items-center justify-between text-on-surface-variant">
+            <span class="text-[11px] font-bold uppercase tracking-wider">Outstanding Aktif</span>
+            <span class="material-symbols-outlined text-[18px] text-error">pending_actions</span>
+          </div>
+          <p id="kpi-outstanding-count" class="text-lg md:text-2xl font-extrabold tabular-nums mt-2">0 Dokumen</p>
+          <p id="kpi-outstanding-breakdown" class="text-[11px] text-on-surface-variant mt-1 tabular-nums">PO: 0 • Transit: 0 • Dispatch: 0</p>
+        </div>
+      </div>
+
+      <!-- Multi-Warehouse Capacity & Stock Matrix -->
+      <div class="bg-white rounded-2xl p-4 md:p-5 border border-slate-200/70 shadow-sm space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="font-extrabold text-base">Matriks Lokasi & Stok per Gudang</h2>
+            <p class="text-xs text-on-surface-variant">Pantau sebaran unit tersedia, terpesan (reserved), dan dalam perjalanan (in-transit)</p>
+          </div>
+          <button type="button" onclick="openModal('modal-master', 'warehouse')" class="text-xs font-bold text-secondary hover:underline">+ Gudang Baru</button>
+        </div>
+        <div id="warehouse-matrix-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div class="col-span-full text-center py-8 text-xs text-on-surface-variant bg-surface-container-low rounded-xl">
+            Belum ada gudang terdaftar. Klik <strong>+ Gudang Baru</strong> untuk memulai.
+          </div>
+        </div>
+      </div>
+
+      <!-- Regional Payment Health Analytics -->
+      <div class="bg-white rounded-2xl p-4 md:p-5 border border-slate-200/70 shadow-sm space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="font-extrabold text-base">Analitik Kelancaran Pembayaran per Wilayah / Kota</h2>
+            <p class="text-xs text-on-surface-variant">Identifikasi daerah mitra luar kota dengan pembayaran lancar vs macet</p>
+          </div>
+          <button type="button" onclick="openModal('modal-master', 'store')" class="text-xs font-bold text-secondary hover:underline">+ Mitra Luar Kota</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-[11px] font-bold uppercase text-on-surface-variant">
+                <th class="py-2.5 px-3">Wilayah / Kota</th>
+                <th class="py-2.5 px-3">Jumlah Toko</th>
+                <th class="py-2.5 px-3 text-right">Total Piutang</th>
+                <th class="py-2.5 px-3 text-right">Tunggakan / Macet</th>
+                <th class="py-2.5 px-3 text-center">Rasio Lancar</th>
+                <th class="py-2.5 px-3 text-center">Status Wilayah</th>
+              </tr>
+            </thead>
+            <tbody id="regional-analytics-body" class="divide-y divide-slate-100 text-xs">
+              <tr>
+                <td colspan="6" class="py-8 text-center text-on-surface-variant">Belum ada data distribusi luar kota.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: STOK, INFLOW-OUTFLOW & OPNAME -->
+    <section id="view-stock" class="tab-view hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-extrabold text-lg">Inventori, Inflow-Outflow & Stock Opname</h2>
+          <p class="text-xs text-on-surface-variant">Pencatatan mutasi barang masuk, penjualan ritel/distribusi, serial/IMEI, dan opname</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="openModal('modal-inflow')" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold flex items-center gap-1 shadow-sm">
+            <span class="material-symbols-outlined text-[16px]">move_to_inbox</span> Inflow Barang
+          </button>
+          <button type="button" onclick="openModal('modal-outflow')" class="px-3.5 py-2 rounded-xl bg-secondary text-white text-xs font-bold flex items-center gap-1 shadow-sm">
+            <span class="material-symbols-outlined text-[16px]">outbox</span> Outflow / Distribusi
+          </button>
+          <button type="button" onclick="openModal('modal-opname')" class="px-3.5 py-2 rounded-xl bg-primary text-white text-xs font-bold flex items-center gap-1 shadow-sm">
+            <span class="material-symbols-outlined text-[16px]">fact_check</span> Stock Opname
+          </button>
+        </div>
+      </div>
+
+      <!-- Search Bar -->
+      <div class="bg-white rounded-2xl p-3 border border-slate-200/70 flex items-center gap-2 shadow-sm">
+        <span class="material-symbols-outlined text-outline text-[20px]">search</span>
+        <input id="stock-search-input" type="text" placeholder="Cari SKU, nama barang elektronik, kategori, atau Serial/IMEI..." class="w-full text-xs md:text-sm bg-transparent focus:outline-none" />
+      </div>
+
+      <!-- Stock Table -->
+      <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+          <h3 class="font-bold text-sm">Saldo Stok per Gudang</h3>
+          <span id="stock-item-counter" class="text-xs font-bold text-secondary tabular-nums">0 SKU</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-surface-container-low text-[11px] font-bold uppercase text-on-surface-variant">
+                <th class="py-2.5 px-4">Produk & SKU</th>
+                <th class="py-2.5 px-3">Gudang</th>
+                <th class="py-2.5 px-3 text-right">Tersedia</th>
+                <th class="py-2.5 px-3 text-right">Reserved</th>
+                <th class="py-2.5 px-3 text-right">In-Transit</th>
+                <th class="py-2.5 px-4 text-right">Valuasi (HPP)</th>
+              </tr>
+            </thead>
+            <tbody id="stock-table-body" class="divide-y divide-slate-100 text-xs">
+              <tr>
+                <td colspan="6" class="py-8 text-center text-on-surface-variant">Belum ada data stok. Tambahkan Master Barang lalu lakukan Inflow.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Movement Ledger -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/70 shadow-sm space-y-3">
+        <h3 class="font-bold text-sm">Riwayat Mutasi Inflow / Outflow / Opname Terbaru</h3>
+        <div id="movement-ledger-list" class="space-y-2">
+          <p class="text-xs text-on-surface-variant text-center py-6">Belum ada transaksi pergerakan barang.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: TRANSFER ANTAR-GUDANG & OUTSTANDING CENTER -->
+    <section id="view-transfer" class="tab-view hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-extrabold text-lg">Transfer Antar-Gudang & Outstanding Center</h2>
+          <p class="text-xs text-on-surface-variant">Lacak perpindahan stok lintas gudang (In-Transit) serta outstanding global & per gudang</p>
+        </div>
+        <button type="button" onclick="openModal('modal-transfer')" class="px-3.5 py-2 rounded-xl bg-secondary text-white text-xs font-bold flex items-center gap-1 shadow-sm">
+          <span class="material-symbols-outlined text-[16px]">sync_alt</span> Buat Transfer Gudang
+        </button>
+      </div>
+
+      <!-- Outstanding Scope Toggle: Global vs Per-Gudang -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/70 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-sm">Ringkasan Outstanding:</span>
+            <div class="inline-flex rounded-xl bg-surface-container-low p-1">
+              <button type="button" id="scope-global-btn" onclick="setOutstandingScope('GLOBAL')" class="px-3 py-1 rounded-lg bg-white text-xs font-bold text-on-surface shadow-sm">Global</button>
+              <button type="button" id="scope-warehouse-btn" onclick="setOutstandingScope('WAREHOUSE')" class="px-3 py-1 rounded-lg text-xs font-bold text-on-surface-variant">Per Gudang</button>
+            </div>
+          </div>
+          <select id="outstanding-warehouse-select" class="hidden text-xs font-bold bg-surface-container-low border border-slate-200 rounded-xl px-3 py-1.5"></select>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div class="p-3 rounded-xl bg-surface-container-low">
+            <span class="text-[11px] font-bold text-on-surface-variant uppercase">Open PO Masuk</span>
+            <p id="out-po-count" class="text-xl font-extrabold tabular-nums mt-1">0</p>
+          </div>
+          <div class="p-3 rounded-xl bg-amber-50">
+            <span class="text-[11px] font-bold text-amber-600 uppercase">Transfer In-Transit</span>
+            <p id="out-transit-count" class="text-xl font-extrabold text-amber-600 tabular-nums mt-1">0</p>
+          </div>
+          <div class="p-3 rounded-xl bg-blue-50">
+            <span class="text-[11px] font-bold text-secondary uppercase">Pending Dispatch</span>
+            <p id="out-dispatch-count" class="text-xl font-extrabold text-secondary tabular-nums mt-1">0</p>
+          </div>
+          <div class="p-3 rounded-xl bg-error-container">
+            <span class="text-[11px] font-bold text-error uppercase">Retur / Selisih</span>
+            <p id="out-rma-count" class="text-xl font-extrabold text-error tabular-nums mt-1">0</p>
+          </div>
+        </div>
+
+        <div id="outstanding-items-list" class="space-y-2 pt-1">
+          <p class="text-xs text-on-surface-variant text-center py-4">Tidak ada item outstanding aktif.</p>
+        </div>
+      </div>
+
+      <!-- Active & History Inter-Warehouse Transfers -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/70 shadow-sm space-y-3">
+        <h3 class="font-bold text-sm">Daftar Transfer Antar-Gudang</h3>
+        <div id="transfers-list" class="space-y-3">
+          <p class="text-xs text-on-surface-variant text-center py-6">Belum ada dokumen transfer antar-gudang.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PIUTANG LUAR KOTA & DISTRIBUSI -->
+    <section id="view-ar" class="tab-view hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-extrabold text-lg">Distribusi Luar Kota & Manajemen Piutang</h2>
+          <p class="text-xs text-on-surface-variant">Kontrol plafon kredit toko mitra, status macet/lancar, dan pencatatan pelunasan</p>
+        </div>
+        <div class="flex gap-2">
+          <button type="button" onclick="openModal('modal-master', 'store')" class="px-3.5 py-2 rounded-xl bg-surface-container-high text-on-surface text-xs font-bold">+ Toko Mitra</button>
+          <button type="button" onclick="openModal('modal-payment')" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold flex items-center gap-1 shadow-sm">
+            <span class="material-symbols-outlined text-[16px]">payments</span> Catat Pelunasan
+          </button>
+        </div>
+      </div>
+
+      <div id="stores-directory-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="col-span-full bg-white rounded-2xl p-8 border border-slate-200/70 text-center text-xs text-on-surface-variant">
+          Belum ada mitra toko luar kota terdaftar. Klik <strong>+ Toko Mitra</strong> untuk menambahkan.
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: KEUANGAN & VALUASI ASET -->
+    <section id="view-finance" class="tab-view hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-extrabold text-lg">Keuangan Toko, Laba Rugi & Valuasi Aset</h2>
+          <p class="text-xs text-on-surface-variant">Rekening kas/bank, pencatatan beban operasional/ekspedisi, dan nilai aset barang</p>
+        </div>
+        <div class="flex gap-2">
+          <button type="button" onclick="openModal('modal-master', 'account')" class="px-3.5 py-2 rounded-xl bg-surface-container-high text-on-surface text-xs font-bold">+ Rekening Kas</button>
+          <button type="button" onclick="openModal('modal-expense')" class="px-3.5 py-2 rounded-xl bg-primary text-white text-xs font-bold flex items-center gap-1 shadow-sm">
+            <span class="material-symbols-outlined text-[16px]">receipt</span> Catat Biaya / Kas
+          </button>
+        </div>
+      </div>
+
+      <!-- Accounts & P&L Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/70 shadow-sm space-y-3">
+          <h3 class="font-bold text-sm">Saldo Kas & Rekening Bank</h3>
+          <div id="finance-accounts-list" class="space-y-2">
+            <p class="text-xs text-on-surface-variant py-4 text-center">Belum ada rekening kas/bank.</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/70 shadow-sm space-y-3">
+          <h3 class="font-bold text-sm">Ringkasan Laba Rugi (Profit & Loss)</h3>
+          <div class="space-y-2 text-xs">
+            <div class="flex justify-between p-2.5 rounded-xl bg-surface-container-low">
+              <span class="text-on-surface-variant font-semibold">Total Pendapatan Penjualan</span>
+              <span id="pnl-revenue" class="font-extrabold tabular-nums">Rp 0</span>
+            </div>
+            <div class="flex justify-between p-2.5 rounded-xl bg-surface-container-low">
+              <span class="text-on-surface-variant font-semibold">Harga Pokok Penjualan (HPP / COGS)</span>
+              <span id="pnl-cogs" class="font-extrabold tabular-nums text-on-surface-variant">Rp 0</span>
+            </div>
+            <div class="flex justify-between p-2.5 rounded-xl bg-surface-container-low">
+              <span class="text-on-surface-variant font-semibold">Beban Operasional & Ekspedisi</span>
+              <span id="pnl-expense" class="font-extrabold tabular-nums text-error">Rp 0</span>
+            </div>
+            <div class="flex justify-between p-3 rounded-xl bg-blue-50 border border-blue-100">
+              <span class="font-extrabold text-secondary">Laba Bersih Estimasi</span>
+              <span id="pnl-net" class="font-extrabold tabular-nums text-secondary">Rp 0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Finance Transactions Log -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/70 shadow-sm space-y-3">
+        <h3 class="font-bold text-sm">Buku Kas & Jurnal Keuangan</h3>
+        <div id="finance-ledger-list" class="space-y-2">
+          <p class="text-xs text-on-surface-variant text-center py-6">Belum ada transaksi keuangan tercatat.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Navigation Bar -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 h-16 px-2 flex items-center justify-around">
+    <button type="button" data-tab="view-tower" class="nav-btn flex flex-col items-center justify-center min-w-[60px] py-1 text-secondary font-bold">
+      <span class="material-symbols-outlined text-[20px]">monitoring</span>
+      <span class="text-[10px] mt-0.5">Tower</span>
+    </button>
+    <button type="button" data-tab="view-stock" class="nav-btn flex flex-col items-center justify-center min-w-[60px] py-1 text-on-surface-variant font-semibold">
+      <span class="material-symbols-outlined text-[20px]">inventory_2</span>
+      <span class="text-[10px] mt-0.5">Stok</span>
+    </button>
+    <button type="button" data-tab="view-transfer" class="nav-btn flex flex-col items-center justify-center min-w-[60px] py-1 text-on-surface-variant font-semibold">
+      <span class="material-symbols-outlined text-[20px]">local_shipping</span>
+      <span class="text-[10px] mt-0.5">Transfer</span>
+    </button>
+    <button type="button" data-tab="view-ar" class="nav-btn flex flex-col items-center justify-center min-w-[60px] py-1 text-on-surface-variant font-semibold">
+      <span class="material-symbols-outlined text-[20px]">receipt_long</span>
+      <span class="text-[10px] mt-0.5">Piutang</span>
+    </button>
+    <button type="button" data-tab="view-finance" class="nav-btn flex flex-col items-center justify-center min-w-[60px] py-1 text-on-surface-variant font-semibold">
+      <span class="material-symbols-outlined text-[20px]">account_balance_wallet</span>
+      <span class="text-[10px] mt-0.5">Keuangan</span>
+    </button>
+  </nav>
+
+  <!-- ================= MODALS ================= -->
+
+  <!-- MODAL: MASTER DATA SETUP -->
+  <div id="modal-master" class="modal-backdrop hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-base">Tambah Master Data</h3>
+        <button type="button" onclick="closeModals()" class="p-1 rounded-lg hover:bg-slate-100"><span class="material-symbols-outlined text-[20px]">close</span></button>
+      </div>
+      <div class="grid grid-cols-4 gap-1 bg-surface-container-low p-1 rounded-xl text-[11px] font-bold">
+        <button type="button" onclick="switchMasterTab('warehouse')" id="mtab-warehouse" class="py-1.5 rounded-lg bg-white shadow-sm">Gudang</button>
+        <button type="button" onclick="switchMasterTab('product')" id="mtab-product" class="py-1.5 rounded-lg text-on-surface-variant">Barang</button>
+        <button type="button" onclick="switchMasterTab('store')" id="mtab-store" class="py-1.5 rounded-lg text-on-surface-variant">Toko Mitra</button>
+        <button type="button" onclick="switchMasterTab('account')" id="mtab-account" class="py-1.5 rounded-lg text-on-surface-variant">Kas/Bank</button>
+      </div>
+
+      <!-- Form Warehouse -->
+      <form id="form-warehouse" class="master-form space-y-3">
+        <div>
+          <label class="text-xs font-bold block mb-1">Kode Gudang (misal: JKT, SBY, BTM)</label>
+          <input name="code" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs uppercase" placeholder="JKT" />
+        </div>
+        <div>
+          <label class="text-xs font-bold block mb-1">Nama Gudang</label>
+          <input name="name" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs" placeholder="Gudang Pusat Jakarta" />
+        </div>
+        <div>
+          <label class="text-xs font-bold block mb-1">Kota / Wilayah</label>
+          <input name="region" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs" placeholder="DKI Jakarta" />
+        </div>
+        <div>
+          <label class="text-xs font-bold block mb-1">Kapasitas Maksimal (Unit)</label>
+          <input name="capacity" type="number" min="1" value="5000" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-secondary text-white text-xs font-bold">Simpan Gudang</button>
+      </form>
+
+      <!-- Form Product -->
+      <form id="form-product" class="master-form hidden space-y-3">
+        <div>
+          <label class="text-xs font-bold block mb-1">SKU Barang</label>
+          <input name="sku" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs uppercase" placeholder="TV-SAM-43" />
+        </div>
+        <div>
+          <label class="text-xs font-bold block mb-1">Nama Barang Elektronik</label>
+          <input name="name" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs" placeholder="LED TV Samsung 43 Inch 4K" />
+        </div>
+        <div>
+          <label class="text-xs font-bold block mb-1">Kategori</label>
+          <input name="category" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs" placeholder="TV & Audio / Pendingin AC / Kulkas" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-xs font-bold block mb-1">Harga Modal / HPP (Rp)</label>
+            <input name="avgCost" type="number" min="0" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs" placeholder="3500000" />
+          </div>
+          <div>
+            <label class="text-xs font-bold block mb-1">Harga Jual Standar (Rp)</label>
+            <input name="sellPrice" type="number" min="0" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs" placeholder="4100000" />
+          </div>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-secondary text-white text-xs font-bold">Simpan Master Barang</button>
+      </form>
+
+      <!-- Form Store -->
+      <form id="form-store" class="master-form hidden space-y-3">
+        <div>
+          <label class="text-xs font-bold block mb-1">Nama Toko Mitra Luar Kota</label>
+          <input name="name" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs" placeholder="Toko Sinar Elektronik" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-xs font-bold block mb-1">Kota</label>
+            <input name="city" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs" placeholder="Surabaya" />
+          </div>
+          <div>
+            <label class="text-xs font-bold block mb-1">Wilayah / Provinsi</label>
+            <input name="region" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs" placeholder="Jawa Timur" />
+          </div>
+        </div>
+        <div>
+          <label class="text-xs font-bold block mb-1">Plafon / Limit Kredit (Rp)</label>
+          <input name="creditLimit" type="number" min="0" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs" placeholder="250000000" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-secondary text-white text-xs font-bold">Simpan Toko Mitra</button>
+      </form>
+
+      <!-- Form Finance Account -->
+      <form id="form-account" class="master-form hidden space-y-3">
+        <div>
+          <label class="text-xs font-bold block mb-1">Nama Kas / Rekening Bank</label>
+          <input name="name" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs" placeholder="BCA Operasional / Kas Tunai Toko" />
+        </div>
+        <div>
+          <label class="text-xs font-bold block mb-1">Saldo Awal (Rp)</label>
+          <input name="balance" type="number" min="0" value="0" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-secondary text-white text-xs font-bold">Simpan Rekening</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: INFLOW -->
+  <div id="modal-inflow" class="modal-backdrop hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <form id="form-inflow" class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-base">Catat Inflow Barang Masuk</h3>
+        <button type="button" onclick="closeModals()" class="p-1"><span class="material-symbols-outlined text-[20px]">close</span></button>
+      </div>
+      <div>
+        <label class="text-xs font-bold block mb-1">Gudang Tujuan</label>
+        <select name="warehouseId" id="inflow-warehouse" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs"></select>
+      </div>
+      <div>
+        <label class="text-xs font-bold block mb-1">Barang Elektronik</label>
+        <select name="productId" id="inflow-product" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs"></select>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="text-xs font-bold block mb-1">Jumlah Unit</label>
+          <input name="qty" type="number" min="1" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs" />
+        </div>
+        <div>
+          <label class="text-xs font-bold block mb-1">Harga Beli / Unit (Rp)</label>
+          <input name="unitCost" type="number" min="0" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs" />
+        </div>
+      </div>
+      <div>
+        <label class="text-xs font-bold block mb-1">Status Penerimaan</label>
+        <select name="mode" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs">
+          <option value="RECEIVED">Langsung Diterima di Gudang (Tambah Stok)</option>
+          <option value="OPEN_PO">Open PO Supplier (Masuk Outstanding PO)</option>
+        </select>
+      </div>
+      <div>
+        <label class="text-xs font-bold block mb-1">Supplier & Serial/IMEI (Opsional)</label>
+        <input name="notes" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs" placeholder="PT Sharp Indonesia • SN: SHP001-SHP020" />
+      </div>
+      <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">Simpan Inflow</button>
+    </form>
+  </div>
+
+  <!-- MODAL: OUTFLOW / DISTRIBUSI -->
+  <div id="modal-outflow" class="modal-backdrop hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <form id="form-outflow" class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-base">Catat Outflow / Distribusi Luar Kota</h3>
+        <button type="button" onclick="closeModals()" class="p-1"><span class="material-symbols-outlined text-[20px]">close</span></button>
+      </div>
+      <div>
+        <label class="text-xs font-bold block mb-1">Gudang Asal</label>
+        <select name="warehouseId" id="outflow-warehouse" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs"></select>
+      </div>
+      <div>
+        <label class="text-xs font-bold block mb-1">Barang Elektronik</label>
+        <select name="productId" id="outflow-product" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs"></select>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="text-xs font-bold block mb-1">Jumlah Unit</label>
+          <input name="qty" type="number" min="1" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs" />
+        </div>
+        <div>
+          <label class="text-xs font-bold block mb-1">Harga Jual / Unit (Rp)</label>
+          <input name="sellPrice" type="number" min="0" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs" />
+        </div>
+      </div>
+      <div>
+        <label class="text-xs font-bold block mb-1">Tujuan Penjualan</label>
+        <select name="channel" id="outflow-channel" onchange="toggleOutflowTarget()" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs">
+          <option value="RETAIL_CASH">Penjualan Ritel Toko (Lunas Masuk Kas)</option>
+          <option value="B2B_CREDIT">Distribusi Toko Luar Kota (Piutang / Tempo)</option>
+        </select>
+      </div>
+      <div id="outflow-account-wrap">
+        <label class="text-xs font-bold block mb-1">Masuk ke Rekening Kas/Bank</label>
+        <select name="accountId" id="outflow-account" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs"></select>
+      </div>
+      <div id="outflow-store-wrap" class="hidden">
+        <label class="text-xs font-bold block mb-1">Toko Mitra Luar Kota</label>
+        <select name="storeId" id="outflow-store" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs"></select>
+      </div>
+      <button type="submit" class="w-full py-2.5 rounded-xl bg-secondary text-white text-xs font-bold">Proses Outflow</button>
+    </form>
+  </div>
+
+  <!-- MODAL: INTER-WAREHOUSE TRANSFER -->
+  <div id="modal-transfer" class="modal-backdrop hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <form id="form-transfer" class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-base">Transfer Barang Antar-Gudang</h3>
+        <button type="button" onclick="closeModals()" class="p-1"><span class="material-symbols-outlined text-[20px]">close</span></button>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="text-xs font-bold block mb-1">Gudang Asal</label>
+          <select name="sourceWarehouseId" id="transfer-source" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs"></select>
+        </div>
+        <div>
+          <label class="text-xs font-bold block mb-1">Gudang Tujuan</label>
+          <select name="destWarehouseId" id="transfer-dest" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs"></select>
+        </div>
+      </div>
+      <div>
+        <label class="text-xs font-bold block mb-1">Barang Elektronik</label>
+        <select name="productId" id="transfer-product" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs"></select>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="text-xs font-bold block mb-1">Jumlah Unit</label>
+          <input name="qty" type="number" min="1" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs" />
+        </div>
+        <div>
+          <label class="text-xs font-bold block mb-1">Ekspedisi / Kurir</label>
+          <input name="courier" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs" placeholder="Armada Internal / Cargo" />
+        </div>
+      </div>
+      <button type="submit" class="w-full py-2.5 rounded-xl bg-secondary text-white text-xs font-bold">Kirim Transfer (Status In-Transit)</button>
+    </form>
+  </div>
+
+  <!-- MODAL: STOCK OPNAME -->
+  <div id="modal-opname" class="modal-backdrop hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <form id="form-opname" class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-base">Stock Opname & Penyesuaian Fisik</h3>
+        <button type="button" onclick="closeModals()" class="p-1"><span class="material-symbols-outlined text-[20px]">close</span></button>
+      </div>
+      <div>
+        <label class="text-xs font-bold block mb-1">Lokasi Gudang</label>
+        <select name="warehouseId" id="opname-warehouse" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs"></select>
+      </div>
+      <div>
+        <label class="text-xs font-bold block mb-1">Barang Elektronik</label>
+        <select name="productId" id="opname-product" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs"></select>
+      </div>
+      <div>
+        <label class="text-xs font-bold block mb-1">Jumlah Fisik Aktual di Rak (Unit)</label>
+        <input name="actualQty" type="number" min="0" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs" />
+      </div>
+      <div>
+        <label class="text-xs font-bold block mb-1">Catatan Selisih / Alasan</label>
+        <input name="reason" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs" placeholder="Hasil hitung ulang rak B" />
+      </div>
+      <button type="submit" class="w-full py-2.5 rounded-xl bg-primary text-white text-xs font-bold">Simpan Hasil Opname</button>
+    </form>
+  </div>
+
+  <!-- MODAL: RECORD AR PAYMENT -->
+  <div id="modal-payment" class="modal-backdrop hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <form id="form-payment" class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-base">Catat Pembayaran / Cicilan Piutang</h3>
+        <button type="button" onclick="closeModals()" class="p-1"><span class="material-symbols-outlined text-[20px]">close</span></button>
+      </div>
+      <div>
+        <label class="text-xs font-bold block mb-1">Toko Mitra Luar Kota</label>
+        <select name="storeId" id="payment-store" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs"></select>
+      </div>
+      <div>
+        <label class="text-xs font-bold block mb-1">Masuk ke Rekening Kas/Bank</label>
+        <select name="accountId" id="payment-account" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs"></select>
+      </div>
+      <div>
+        <label class="text-xs font-bold block mb-1">Nominal Bayar (Rp)</label>
+        <input name="amount" type="number" min="1" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs" />
+      </div>
+      <div>
+        <label class="text-xs font-bold block mb-1">Status Ketepatan Bayar</label>
+        <select name="timeliness" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs">
+          <option value="ON_TIME">Tepat Waktu / Lancar</option>
+          <option value="LATE">Terlambat / Lewat Jatuh Tempo</option>
+        </select>
+      </div>
+      <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">Posting Pelunasan</button>
+    </form>
+  </div>
+
+  <!-- MODAL: RECORD EXPENSE -->
+  <div id="modal-expense" class="modal-backdrop hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <form id="form-expense" class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-base">Catat Beban Operasional / Ekspedisi</h3>
+        <button type="button" onclick="closeModals()" class="p-1"><span class="material-symbols-outlined text-[20px]">close</span></button>
+      </div>
+      <div>
+        <label class="text-xs font-bold block mb-1">Sumber Rekening Kas/Bank</label>
+        <select name="accountId" id="expense-account" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs"></select>
+      </div>
+      <div>
+        <label class="text-xs font-bold block mb-1">Kategori Beban</label>
+        <input name="category" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs" placeholder="Ongkir Luar Kota / Listrik / Gaji" />
+      </div>
+      <div>
+        <label class="text-xs font-bold block mb-1">Nominal Pengeluaran (Rp)</label>
+        <input name="amount" type="number" min="1" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs" />
+      </div>
+      <button type="submit" class="w-full py-2.5 rounded-xl bg-primary text-white text-xs font-bold">Simpan Pengeluaran</button>
+    </form>
+  </div>
+
+  <!-- Toast Banner -->
+  <div id="toast" class="fixed bottom-20 right-4 z-50 hidden bg-primary text-white text-xs font-bold px-4 py-3 rounded-xl shadow-lg"></div>
+
+  <!-- Firebase Modular SDK Integration -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      addDoc,
+      setDoc,
+      updateDoc,
+      onSnapshot,
+      runTransaction,
+      serverTimestamp,
+      query,
+      orderBy
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCfBmFvKWOAdhO-AdYCvgxVsY_8umk7kQI",
+      authDomain: "sumber-harapan-erp.firebaseapp.com",
+      projectId: "sumber-harapan-erp",
+      storageBucket: "sumber-harapan-erp.firebasestorage.app",
+      messagingSenderId: "636442157846",
+      appId: "1:636442157846:web:4a225ad3c58ee33ef7e637",
+      measurementId: "G-Z6WM0MVDB3"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // Application Reactive State (Starts at Zero)
+    const state = {
+      warehouses: [],
+      products: [],
+      stocks: [],
+      movements: [],
+      transfers: [],
+      outstanding: [],
+      stores: [],
+      accounts: [],
+      finances: [],
+      selectedWarehouse: "ALL",
+      outstandingScope: "GLOBAL",
+      outstandingWarehouseId: ""
+    };
+
+    const rupiah = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
+
+    function showToast(msg, isError = false) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.className = `fixed bottom-20 right-4 z-50 text-white text-xs font-bold px-4 py-3 rounded-xl shadow-lg ${isError ? "bg-error" : "bg-primary"}`;
+      t.classList.remove("hidden");
+      setTimeout(() => t.classList.add("hidden"), 3200);
+    }
+
+    function setConnectedStatus(ok, label) {
+      const badge = document.getElementById("fb-status-badge");
+      if (ok) {
+        badge.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-600";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>${label}`;
+      } else {
+        badge.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-error-container text-error";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-error"></span>${label}`;
+      }
+    }
+
+    // Real-time Firestore Listeners (Collections auto-created on first write)
+    function initListeners() {
+      onSnapshot(collection(db, "warehouses"), (snap) => {
+        state.warehouses = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        if (!state.outstandingWarehouseId && state.warehouses.length) {
+          state.outstandingWarehouseId = state.warehouses[0].id;
+        }
+        setConnectedStatus(true, "Firestore Live");
+        renderAll();
+      }, (err) => {
+        console.error(err);
+        setConnectedStatus(false, "Periksa Firestore Rules");
+      });
+
+      onSnapshot(collection(db, "products"), (snap) => {
+        state.products = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderAll();
+      });
+
+      onSnapshot(collection(db, "warehouse_stocks"), (snap) => {
+        state.stocks = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderAll();
+      });
+
+      onSnapshot(query(collection(db, "stock_movements"), orderBy("createdAtMs", "desc")), (snap) => {
+        state.movements = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderAll();
+      });
+
+      onSnapshot(query(collection(db, "stock_transfers"), orderBy("createdAtMs", "desc")), (snap) => {
+        state.transfers = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderAll();
+      });
+
+      onSnapshot(query(collection(db, "outstanding_items"), orderBy("createdAtMs", "desc")), (snap) => {
+        state.outstanding = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderAll();
+      });
+
+      onSnapshot(collection(db, "stores"), (snap) => {
+        state.stores = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderAll();
+      });
+
+      onSnapshot(collection(db, "finance_accounts"), (snap) => {
+        state.accounts = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderAll();
+      });
+
+      onSnapshot(query(collection(db, "finance_transactions"), orderBy("createdAtMs", "desc")), (snap) => {
+        state.finances = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderAll();
+      });
+    }
+
+    // ================= MASTER DATA FORMS =================
+    document.getElementById("form-warehouse").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      await addDoc(collection(db, "warehouses"), {
+        code: fd.get("code").toString().toUpperCase().trim(),
+        name: fd.get("name").toString().trim(),
+        region: fd.get("region").toString().trim(),
+        capacity: Number(fd.get("capacity") || 1000),
+        createdAt: serverTimestamp()
+      });
+      e.target.reset();
+      closeModals();
+      showToast("Gudang berhasil ditambahkan");
+    });
+
+    document.getElementById("form-product").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      await addDoc(collection(db, "products"), {
+        sku: fd.get("sku").toString().toUpperCase().trim(),
+        name: fd.get("name").toString().trim(),
+        category: fd.get("category").toString().trim(),
+        avgCost: Number(fd.get("avgCost") || 0),
+        sellPrice: Number(fd.get("sellPrice") || 0),
+        createdAt: serverTimestamp()
+      });
+      e.target.reset();
+      closeModals();
+      showToast("Master barang berhasil disimpan");
+    });
+
+    document.getElementById("form-store").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      await addDoc(collection(db, "stores"), {
+        name: fd.get("name").toString().trim(),
+        city: fd.get("city").toString().trim(),
+        region: fd.get("region").toString().trim(),
+        creditLimit: Number(fd.get("creditLimit") || 0),
+        usedCredit: 0,
+        overdueAmount: 0,
+        paidCount: 0,
+        onTimeCount: 0,
+        createdAt: serverTimestamp()
+      });
+      e.target.reset();
+      closeModals();
+      showToast("Toko mitra luar kota ditambahkan");
+    });
+
+    document.getElementById("form-account").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      await addDoc(collection(db, "finance_accounts"), {
+        name: fd.get("name").toString().trim(),
+        balance: Number(fd.get("balance") || 0),
+        createdAt: serverTimestamp()
+      });
+      e.target.reset();
+      closeModals();
+      showToast("Rekening kas/bank ditambahkan");
+    });
+
+    // ================= INFLOW TRANSACTION =================
+    document.getElementById("form-inflow").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const warehouseId = fd.get("warehouseId");
+      const productId = fd.get("productId");
+      const qty = Number(fd.get("qty"));
+      const unitCost = Number(fd.get("unitCost"));
+      const mode = fd.get("mode");
+      const notes = fd.get("notes").toString().trim();
+
+      const product = state.products.find((p) => p.id === productId);
+      const warehouse = state.warehouses.find((w) => w.id === warehouseId);
+      if (!product || !warehouse) return showToast("Pilih gudang & barang terlebih dahulu", true);
+
+      try {
+        if (mode === "RECEIVED") {
+          const stockRef = doc(db, "warehouse_stocks", `${warehouseId}_${productId}`);
+          const prodRef = doc(db, "products", productId);
+          await runTransaction(db, async (tx) => {
+            const stockSnap = await tx.get(stockRef);
+            const cur = stockSnap.exists() ? stockSnap.data() : { onHand: 0, reserved: 0, inTransit: 0 };
+            tx.set(stockRef, {
+              warehouseId,
+              productId,
+              onHand: (cur.onHand || 0) + qty,
+              reserved: cur.reserved || 0,
+              inTransit: cur.inTransit || 0
+            }, { merge: true });
+            if (unitCost > 0) tx.update(prodRef, { avgCost: unitCost });
+          });
+
+          await addDoc(collection(db, "stock_movements"), {
+            type: "INFLOW",
+            warehouseId,
+            warehouseName: warehouse.name,
+            productId,
+            productName: product.name,
+            sku: product.sku,
+            qty,
+            unitCost,
+            notes: notes || "Penerimaan barang masuk",
+            createdAtMs: Date.now()
+          });
+          showToast(`Inflow +${qty} ${product.name} berhasil dicatat`);
+        } else {
+          await addDoc(collection(db, "outstanding_items"), {
+            category: "PO",
+            warehouseId,
+            warehouseName: warehouse.name,
+            productId,
+            title: `Open PO: ${product.name} (${qty} unit)`,
+            subtitle: notes || "Menunggu kedatangan supplier",
+            qty,
+            unitCost,
+            status: "OPEN",
+            createdAtMs: Date.now()
+          });
+          showToast(`Open PO ${qty} unit dicatat di Outstanding`);
+        }
+        e.target.reset();
+        closeModals();
+      } catch (err) {
+        console.error(err);
+        showToast("Gagal menyimpan inflow", true);
+      }
+    });
+
+    // ================= OUTFLOW / DISTRIBUTION =================
+    document.getElementById("form-outflow").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const warehouseId = fd.get("warehouseId");
+      const productId = fd.get("productId");
+      const qty = Number(fd.get("qty"));
+      const sellPrice = Number(fd.get("sellPrice"));
+      const channel = fd.get("channel");
+      const accountId = fd.get("accountId");
+      const storeId = fd.get("storeId");
+
+      const product = state.products.find((p) => p.id === productId);
+      const warehouse = state.warehouses.find((w) => w.id === warehouseId);
+      const totalAmount = qty * sellPrice;
+      const totalCogs = qty * (product?.avgCost || 0);
+
+      try {
+        if (channel === "B2B_CREDIT") {
+          const store = state.stores.find((s) => s.id === storeId);
+          if (!store) return showToast("Pilih toko mitra luar kota", true);
+          const remainingLimit = (store.creditLimit || 0) - (store.usedCredit || 0);
+          if (totalAmount > remainingLimit || (store.overdueAmount || 0) > 0) {
+            await addDoc(collection(db, "outstanding_items"), {
+              category: "DISPATCH",
+              warehouseId,
+              warehouseName: warehouse.name,
+              title: `Hold Order: ${store.name} (${product.name} x${qty})`,
+              subtitle: `Tertahan plafon/tunggakan (${rupiah(totalAmount)})`,
+              qty,
+              status: "BLOCKED",
+              createdAtMs: Date.now()
+            });
+            closeModals();
+            return showToast("Order ditahan (Auto-Hold) karena plafon/tunggakan mitra!", true);
+          }
+        }
+
+        const stockRef = doc(db, "warehouse_stocks", `${warehouseId}_${productId}`);
+        await runTransaction(db, async (tx) => {
+          const stockSnap = await tx.get(stockRef);
+          const curOnHand = stockSnap.exists() ? (stockSnap.data().onHand || 0) : 0;
+          if (curOnHand < qty) throw new Error("Stok gudang tidak mencukupi!");
+
+          let storeSnap = null;
+          let accSnap = null;
+          if (channel === "B2B_CREDIT") {
+            storeSnap = await tx.get(doc(db, "stores", storeId));
+          } else if (accountId) {
+            accSnap = await tx.get(doc(db, "finance_accounts", accountId));
+          }
+
+          tx.update(stockRef, { onHand: curOnHand - qty });
+
+          if (channel === "B2B_CREDIT" && storeSnap?.exists()) {
+            tx.update(doc(db, "stores", storeId), {
+              usedCredit: (storeSnap.data().usedCredit || 0) + totalAmount
+            });
+          } else if (accSnap?.exists()) {
+            tx.update(doc(db, "finance_accounts", accountId), {
+              balance: (accSnap.data().balance || 0) + totalAmount
+            });
+          }
+        });
+
+        const targetLabel = channel === "B2B_CREDIT"
+          ? `Distribusi B2B: ${state.stores.find((s) => s.id === storeId)?.name || ""}`
+          : "Penjualan Ritel Lunas";
+
+        await addDoc(collection(db, "stock_movements"), {
+          type: "OUTFLOW",
+          warehouseId,
+          warehouseName: warehouse.name,
+          productId,
+          productName: product.name,
+          sku: product.sku,
+          qty,
+          unitCost: sellPrice,
+          notes: targetLabel,
+          createdAtMs: Date.now()
+        });
+
+        await addDoc(collection(db, "finance_transactions"), {
+          type: "SALE",
+          category: targetLabel,
+          amount: totalAmount,
+          cogs: totalCogs,
+          createdAtMs: Date.now()
+        });
+
+        e.target.reset();
+        closeModals();
+        showToast("Outflow & pencatatan keuangan berhasil");
+      } catch (err) {
+        showToast(err.message || "Gagal memproses outflow", true);
+      }
+    });
+
+    // ================= INTER-WAREHOUSE TRANSFER =================
+    document.getElementById("form-transfer").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const sourceId = fd.get("sourceWarehouseId");
+      const destId = fd.get("destWarehouseId");
+      const productId = fd.get("productId");
+      const qty = Number(fd.get("qty"));
+      const courier = fd.get("courier").toString().trim();
+
+      if (sourceId === destId) return showToast("Gudang asal & tujuan tidak boleh sama", true);
+      const srcWh = state.warehouses.find((w) => w.id === sourceId);
+      const dstWh = state.warehouses.find((w) => w.id === destId);
+      const prod = state.products.find((p) => p.id === productId);
+
+      try {
+        const srcStockRef = doc(db, "warehouse_stocks", `${sourceId}_${productId}`);
+        const dstStockRef = doc(db, "warehouse_stocks", `${destId}_${productId}`);
+
+        await runTransaction(db, async (tx) => {
+          const srcSnap = await tx.get(srcStockRef);
+          const dstSnap = await tx.get(dstStockRef);
+          const srcOnHand = srcSnap.exists() ? (srcSnap.data().onHand || 0) : 0;
+          if (srcOnHand < qty) throw new Error("Stok gudang asal tidak mencukupi!");
+
+          const dstTransit = dstSnap.exists() ? (dstSnap.data().inTransit || 0) : 0;
+          tx.update(srcStockRef, { onHand: srcOnHand - qty });
+          tx.set(dstStockRef, {
+            warehouseId: destId,
+            productId,
+            onHand: dstSnap.exists() ? (dstSnap.data().onHand || 0) : 0,
+            reserved: dstSnap.exists() ? (dstSnap.data().reserved || 0) : 0,
+            inTransit: dstTransit + qty
+          }, { merge: true });
+        });
+
+        const trfDoc = await addDoc(collection(db, "stock_transfers"), {
+          sourceWarehouseId: sourceId,
+          sourceWarehouseName: srcWh.name,
+          destWarehouseId: destId,
+          destWarehouseName: dstWh.name,
+          productId,
+          productName: prod.name,
+          sku: prod.sku,
+          qty,
+          courier,
+          status: "IN_TRANSIT",
+          createdAtMs: Date.now()
+        });
+
+        await addDoc(collection(db, "outstanding_items"), {
+          category: "TRANSIT",
+          transferId: trfDoc.id,
+          warehouseId: destId,
+          warehouseName: dstWh.name,
+          title: `Transfer In-Transit: ${prod.name} (${qty} unit)`,
+          subtitle: `${srcWh.code} → ${dstWh.code} via ${courier}`,
+          qty,
+          status: "OPEN",
+          createdAtMs: Date.now()
+        });
+
+        e.target.reset();
+        closeModals();
+        showToast("Transfer antar-gudang dikirim (In-Transit)");
+      } catch (err) {
+        showToast(err.message || "Gagal membuat transfer", true);
+      }
+    });
+
+    window.confirmReceiveTransfer = async (transferId) => {
+      const trf = state.transfers.find((t) => t.id === transferId);
+      if (!trf || trf.status !== "IN_TRANSIT") return;
+      const receivedInput = prompt(`Konfirmasi jumlah unit diterima di ${trf.destWarehouseName} (Dikirim: ${trf.qty} unit):`, trf.qty);
+      if (receivedInput === null) return;
+      const receivedQty = Math.max(0, Math.min(trf.qty, Number(receivedInput)));
+      const diff = trf.qty - receivedQty;
+
+      try {
+        const dstStockRef = doc(db, "warehouse_stocks", `${trf.destWarehouseId}_${trf.productId}`);
+        await runTransaction(db, async (tx) => {
+          const snap = await tx.get(dstStockRef);
+          const cur = snap.exists() ? snap.data() : { onHand: 0, inTransit: 0 };
+          tx.update(dstStockRef, {
+            onHand: (cur.onHand || 0) + receivedQty,
+            inTransit: Math.max(0, (cur.inTransit || 0) - trf.qty)
+          });
+          tx.update(doc(db, "stock_transfers", transferId), {
+            status: diff > 0 ? "DISCREPANCY" : "RECEIVED",
+            receivedQty,
+            discrepancyQty: diff,
+            receivedAtMs: Date.now()
+          });
+        });
+
+        const relatedOut = state.outstanding.find((o) => o.transferId === transferId && o.status === "OPEN");
+        if (relatedOut) {
+          await updateDoc(doc(db, "outstanding_items", relatedOut.id), {
+            status: diff > 0 ? "DISCREPANCY" : "CLOSED",
+            title: diff > 0
+              ? `Selisih Transfer (-${diff} unit): ${trf.productName}`
+              : `Selesai: ${trf.productName}`
+          });
+        }
+        showToast(diff > 0 ? `Diterima dengan selisih ${diff} unit!` : "Barang transfer berhasil diterima penuh");
+      } catch (err) {
+        console.error(err);
+        showToast("Gagal konfirmasi penerimaan", true);
+      }
+    };
+
+    window.confirmReceivePO = async (outId) => {
+      const item = state.outstanding.find((o) => o.id === outId);
+      if (!item || item.category !== "PO") return;
+      const stockRef = doc(db, "warehouse_stocks", `${item.warehouseId}_${item.productId}`);
+      await runTransaction(db, async (tx) => {
+        const snap = await tx.get(stockRef);
+        const curOnHand = snap.exists() ? (snap.data().onHand || 0) : 0;
+        tx.set(stockRef, {
+          warehouseId: item.warehouseId,
+          productId: item.productId,
+          onHand: curOnHand + item.qty,
+          reserved: snap.exists() ? (snap.data().reserved || 0) : 0,
+          inTransit: snap.exists() ? (snap.data().inTransit || 0) : 0
+        }, { merge: true });
+        tx.update(doc(db, "outstanding_items", outId), { status: "CLOSED" });
+      });
+      showToast("PO berhasil diterima ke stok gudang");
+    };
+
+    // ================= STOCK OPNAME =================
+    document.getElementById("form-opname").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const warehouseId = fd.get("warehouseId");
+      const productId = fd.get("productId");
+      const actualQty = Number(fd.get("actualQty"));
+      const reason = fd.get("reason").toString().trim();
+
+      const warehouse = state.warehouses.find((w) => w.id === warehouseId);
+      const product = state.products.find((p) => p.id === productId);
+      const stockRef = doc(db, "warehouse_stocks", `${warehouseId}_${productId}`);
+
+      let diff = 0;
+      await runTransaction(db, async (tx) => {
+        const snap = await tx.get(stockRef);
+        const sysQty = snap.exists() ? (snap.data().onHand || 0) : 0;
+        diff = actualQty - sysQty;
+        tx.set(stockRef, {
+          warehouseId,
+          productId,
+          onHand: actualQty,
+          reserved: snap.exists() ? (snap.data().reserved || 0) : 0,
+          inTransit: snap.exists() ? (snap.data().inTransit || 0) : 0
+        }, { merge: true });
+      });
+
+      await addDoc(collection(db, "stock_movements"), {
+        type: "OPNAME",
+        warehouseId,
+        warehouseName: warehouse.name,
+        productId,
+        productName: product.name,
+        sku: product.sku,
+        qty: diff,
+        unitCost: product.avgCost || 0,
+        notes: `Opname (${diff >= 0 ? "+" + diff : diff}): ${reason}`,
+        createdAtMs: Date.now()
+      });
+
+      e.target.reset();
+      closeModals();
+      showToast(`Stock Opname disimpan (Selisih: ${diff >= 0 ? "+" + diff : diff} unit)`);
+    });
+
+    // ================= AR PAYMENT & EXPENSE =================
+    document.getElementById("form-payment").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const storeId = fd.get("storeId");
+      const accountId = fd.get("accountId");
+      const amount = Number(fd.get("amount"));
+      const timeliness = fd.get("timeliness");
+
+      const store = state.stores.find((s) => s.id === storeId);
+      if (!store) return;
+
+      await runTransaction(db, async (tx) => {
+        const sSnap = await tx.get(doc(db, "stores", storeId));
+        const aSnap = await tx.get(doc(db, "finance_accounts", accountId));
+        const sData = sSnap.data();
+        const aData = aSnap.data();
+
+        const newUsed = Math.max(0, (sData.usedCredit || 0) - amount);
+        const newOverdue = Math.max(0, (sData.overdueAmount || 0) - amount);
+        tx.update(doc(db, "stores", storeId), {
+          usedCredit: newUsed,
+          overdueAmount: newOverdue,
+          paidCount: (sData.paidCount || 0) + 1,
+          onTimeCount: (sData.onTimeCount || 0) + (timeliness === "ON_TIME" ? 1 : 0)
+        });
+        tx.update(doc(db, "finance_accounts", accountId), {
+          balance: (aData.balance || 0) + amount
+        });
+      });
+
+      await addDoc(collection(db, "finance_transactions"), {
+        type: "AR_COLLECTION",
+        category: `Pelunasan Piutang: ${store.name} (${store.city})`,
+        amount,
+        cogs: 0,
+        createdAtMs: Date.now()
+      });
+
+      e.target.reset();
+      closeModals();
+      showToast("Pelunasan piutang berhasil dicatat");
+    });
+
+    document.getElementById("form-expense").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const accountId = fd.get("accountId");
+      const category = fd.get("category").toString().trim();
+      const amount = Number(fd.get("amount"));
+
+      await runTransaction(db, async (tx) => {
+        const aSnap = await tx.get(doc(db, "finance_accounts", accountId));
+        tx.update(doc(db, "finance_accounts", accountId), {
+          balance: Math.max(0, (aSnap.data().balance || 0) - amount)
+        });
+      });
+
+      await addDoc(collection(db, "finance_transactions"), {
+        type: "EXPENSE",
+        category,
+        amount,
+        cogs: 0,
+        createdAtMs: Date.now()
+      });
+
+      e.target.reset();
+      closeModals();
+      showToast("Beban operasional berhasil dicatat");
+    });
+
+    window.markStoreOverdue = async (storeId) => {
+      const store = state.stores.find((s) => s.id === storeId);
+      if (!store || (store.usedCredit || 0) <= 0) return showToast("Toko belum memiliki piutang berjalan", true);
+      await updateDoc(doc(db, "stores", storeId), {
+        overdueAmount: store.usedCredit
+      });
+      showToast(`${store.name} ditandai menunggak / macet (Auto-Hold aktif)`);
+    };
+
+    // ================= RENDER PIPELINE =================
+    function populateSelects() {
+      const whOpts = state.warehouses.map((w) => `<option value="${w.id}">${w.code} — ${w.name}</option>`).join("");
+      const prodOpts = state.products.map((p) => `<option value="${p.id}">${p.sku} — ${p.name}</option>`).join("");
+      const storeOpts = state.stores.map((s) => `<option value="${s.id}">${s.name} (${s.city})</option>`).join("");
+      const accOpts = state.accounts.map((a) => `<option value="${a.id}">${a.name} (${rupiah(a.balance)})</option>`).join("");
+
+      const globalFilter = document.getElementById("global-warehouse-filter");
+      const prevWh = state.selectedWarehouse;
+      globalFilter.innerHTML = `<option value="ALL">Semua Gudang (${state.warehouses.length})</option>` + whOpts;
+      globalFilter.value = prevWh;
+
+      const outWhSelect = document.getElementById("outstanding-warehouse-select");
+      outWhSelect.innerHTML = whOpts;
+      if (state.outstandingWarehouseId) outWhSelect.value = state.outstandingWarehouseId;
+
+      ["inflow-warehouse", "outflow-warehouse", "transfer-source", "transfer-dest", "opname-warehouse"].forEach((id) => {
+        document.getElementById(id).innerHTML = whOpts || `<option value="">Tambah Gudang Dulu</option>`;
+      });
+      ["inflow-product", "outflow-product", "transfer-product", "opname-product"].forEach((id) => {
+        document.getElementById(id).innerHTML = prodOpts || `<option value="">Tambah Barang Dulu</option>`;
+      });
+      ["outflow-store", "payment-store"].forEach((id) => {
+        document.getElementById(id).innerHTML = storeOpts || `<option value="">Tambah Toko Mitra Dulu</option>`;
+      });
+      ["outflow-account", "payment-account", "expense-account"].forEach((id) => {
+        document.getElementById(id).innerHTML = accOpts || `<option value="">Tambah Rekening Dulu</option>`;
+      });
+    }
+
+    function renderAll() {
+      populateSelects();
+
+      const hasData = state.warehouses.length > 0 || state.products.length > 0 || state.stores.length > 0;
+      document.getElementById("onboarding-banner").classList.toggle("hidden", hasData);
+
+      const whFilter = state.selectedWarehouse;
+      const filteredStocks = whFilter === "ALL" ? state.stocks : state.stocks.filter((s) => s.warehouseId === whFilter);
+
+      // KPI Asset Valuation
+      let totalAsset = 0;
+      let totalUnits = 0;
+      filteredStocks.forEach((s) => {
+        const prod = state.products.find((p) => p.id === s.productId);
+        const units = (s.onHand || 0) + (s.inTransit || 0);
+        totalUnits += units;
+        totalAsset += units * (prod?.avgCost || 0);
+      });
+      document.getElementById("kpi-asset-value").textContent = rupiah(totalAsset);
+      document.getElementById("kpi-asset-units").textContent = `${totalUnits.toLocaleString("id-ID")} unit tersedia & in-transit`;
+
+      // KPI Cash
+      const totalCash = state.accounts.reduce((acc, a) => acc + (a.balance || 0), 0);
+      document.getElementById("kpi-cash-balance").textContent = rupiah(totalCash);
+      document.getElementById("kpi-account-count").textContent = `${state.accounts.length} rekening aktif`;
+
+      // KPI Receivables
+      const totalAR = state.stores.reduce((acc, s) => acc + (s.usedCredit || 0), 0);
+      const totalOverdue = state.stores.reduce((acc, s) => acc + (s.overdueAmount || 0), 0);
+      const healthyAR = Math.max(0, totalAR - totalOverdue);
+      document.getElementById("kpi-ar-total").textContent = rupiah(totalAR);
+      document.getElementById("kpi-ar-split").textContent = `Lancar: ${rupiah(healthyAR)} • Macet: ${rupiah(totalOverdue)}`;
+
+      // KPI Outstanding
+      const openOut = state.outstanding.filter((o) => o.status !== "CLOSED");
+      const poCount = openOut.filter((o) => o.category === "PO").length;
+      const trfCount = openOut.filter((o) => o.category === "TRANSIT").length;
+      const dspCount = openOut.filter((o) => o.category === "DISPATCH").length;
+      document.getElementById("kpi-outstanding-count").textContent = `${openOut.length} Dokumen`;
+      document.getElementById("kpi-outstanding-breakdown").textContent = `PO: ${poCount} • Transit: ${trfCount} • Dispatch: ${dspCount}`;
+
+      // Warehouse Matrix
+      const whGrid = document.getElementById("warehouse-matrix-grid");
+      if (state.warehouses.length === 0) {
+        whGrid.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-on-surface-variant bg-surface-container-low rounded-xl">Belum ada gudang terdaftar. Klik <strong>+ Gudang Baru</strong> untuk memulai.</div>`;
+      } else {
+        whGrid.innerHTML = state.warehouses.map((w) => {
+          const wStocks = state.stocks.filter((s) => s.warehouseId === w.id);
+          const onHand = wStocks.reduce((a, b) => a + (b.onHand || 0), 0);
+          const reserved = wStocks.reduce((a, b) => a + (b.reserved || 0), 0);
+          const inTransit = wStocks.reduce((a, b) => a + (b.inTransit || 0), 0);
+          const pct = Math.min(100, Math.round((onHand / (w.capacity || 1)) * 100));
+          return `
+            <div class="rounded-xl border border-slate-200/80 bg-surface-container-low/50 p-3.5 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <div>
+                  <span class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-primary text-white">${w.code}</span>
+                  <h3 class="font-bold text-sm mt-1">${w.name}</h3>
+                  <p class="text-[11px] text-on-surface-variant">${w.region}</p>
+                </div>
+                <span class="text-xs font-extrabold text-secondary tabular-nums">${pct}%</span>
+              </div>
+              <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                <div class="h-full bg-secondary rounded-full" style="width:${pct}%"></div>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5 text-center bg-white rounded-lg p-2 border border-slate-100">
+                <div>
+                  <span class="text-[10px] text-on-surface-variant block">Tersedia</span>
+                  <span class="font-extrabold text-xs tabular-nums">${onHand}</span>
+                </div>
+                <div>
+                  <span class="text-[10px] text-amber-600 block">In-Transit</span>
+                  <span class="font-extrabold text-xs text-amber-600 tabular-nums">${inTransit}</span>
+                </div>
+                <div>
+                  <span class="text-[10px] text-secondary block">Reserved</span>
+                  <span class="font-extrabold text-xs text-secondary tabular-nums">${reserved}</span>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // Regional Payment Health Table
+      const regBody = document.getElementById("regional-analytics-body");
+      if (state.stores.length === 0) {
+        regBody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-on-surface-variant">Belum ada data distribusi luar kota.</td></tr>`;
+      } else {
+        const grouped = {};
+        state.stores.forEach((s) => {
+          const key = `${s.city} (${s.region})`;
+          if (!grouped[key]) grouped[key] = { count: 0, ar: 0, overdue: 0, paid: 0, onTime: 0 };
+          grouped[key].count += 1;
+          grouped[key].ar += s.usedCredit || 0;
+          grouped[key].overdue += s.overdueAmount || 0;
+          grouped[key].paid += s.paidCount || 0;
+          grouped[key].onTime += s.onTimeCount || 0;
+        });
+
+        regBody.innerHTML = Object.entries(grouped).map(([regionLabel, g]) => {
+          const ratio = g.paid > 0 ? Math.round((g.onTime / g.paid) * 100) : (g.overdue > 0 ? 0 : 100);
+          const isMacet = g.overdue > 0 || ratio < 75;
+          return `
+            <tr>
+              <td class="py-2.5 px-3 font-bold">${regionLabel}</td>
+              <td class="py-2.5 px-3 tabular-nums">${g.count} Toko</td>
+              <td class="py-2.5 px-3 text-right font-bold tabular-nums">${rupiah(g.ar)}</td>
+              <td class="py-2.5 px-3 text-right font-bold tabular-nums ${g.overdue > 0 ? "text-error" : "text-on-surface-variant"}">${rupiah(g.overdue)}</td>
+              <td class="py-2.5 px-3 text-center font-extrabold tabular-nums">${ratio}%</td>
+              <td class="py-2.5 px-3 text-center">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isMacet ? "bg-error-container text-error" : "bg-emerald-50 text-emerald-600"}">
+                  ${isMacet ? "MACET / PERHATIAN" : "LANCAR"}
+                </span>
+              </td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      // Stock Table
+      const searchQ = (document.getElementById("stock-search-input").value || "").toLowerCase();
+      const stockBody = document.getElementById("stock-table-body");
+      const rows = [];
+      state.products.forEach((p) => {
+        const pStocks = filteredStocks.filter((s) => s.productId === p.id);
+        if (pStocks.length === 0) {
+          if (!searchQ || p.name.toLowerCase().includes(searchQ) || p.sku.toLowerCase().includes(searchQ)) {
+            rows.push(`
+              <tr>
+                <td class="py-3 px-4"><div class="font-bold">${p.name}</div><div class="text-[11px] text-on-surface-variant">${p.sku} • ${p.category}</div></td>
+                <td class="py-3 px-3 text-on-surface-variant">-</td>
+                <td class="py-3 px-3 text-right font-bold tabular-nums">0</td>
+                <td class="py-3 px-3 text-right tabular-nums">0</td>
+                <td class="py-3 px-3 text-right tabular-nums">0</td>
+                <td class="py-3 px-4 text-right font-bold tabular-nums">Rp 0</td>
+              </tr>
+            `);
+          }
+        } else {
+          pStocks.forEach((s) => {
+            const wh = state.warehouses.find((w) => w.id === s.warehouseId);
+            if (!searchQ || p.name.toLowerCase().includes(searchQ) || p.sku.toLowerCase().includes(searchQ) || (wh?.name || "").toLowerCase().includes(searchQ)) {
+              const val = ((s.onHand || 0) + (s.inTransit || 0)) * (p.avgCost || 0);
+              rows.push(`
+                <tr>
+                  <td class="py-3 px-4"><div class="font-bold">${p.name}</div><div class="text-[11px] text-on-surface-variant">${p.sku} • ${p.category}</div></td>
+                  <td class="py-3 px-3 font-semibold">${wh ? wh.code + " — " + wh.name : "-"}</td>
+                  <td class="py-3 px-3 text-right font-extrabold tabular-nums">${s.onHand || 0}</td>
+                  <td class="py-3 px-3 text-right tabular-nums text-secondary">${s.reserved || 0}</td>
+                  <td class="py-3 px-3 text-right tabular-nums text-amber-600">${s.inTransit || 0}</td>
+                  <td class="py-3 px-4 text-right font-bold tabular-nums">${rupiah(val)}</td>
+                </tr>
+              `);
+            }
+          });
+        }
+      });
+      document.getElementById("stock-item-counter").textContent = `${state.products.length} SKU`;
+      stockBody.innerHTML = rows.length ? rows.join("") : `<tr><td colspan="6" class="py-8 text-center text-on-surface-variant">Belum ada data stok. Tambahkan Master Barang lalu lakukan Inflow.</td></tr>`;
+
+      // Movement Ledger
+      const movList = document.getElementById("movement-ledger-list");
+      movList.innerHTML = state.movements.length === 0
+        ? `<p class="text-xs text-on-surface-variant text-center py-6">Belum ada transaksi pergerakan barang.</p>`
+        : state.movements.slice(0, 15).map((m) => `
+          <div class="flex items-center justify-between p-3 rounded-xl bg-surface-container-low text-xs">
+            <div>
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold ${m.type === "INFLOW" ? "bg-emerald-100 text-emerald-600" : m.type === "OUTFLOW" ? "bg-blue-100 text-secondary" : "bg-amber-100 text-amber-600"}">${m.type}</span>
+              <span class="font-bold ml-1.5">${m.productName}</span>
+              <p class="text-[11px] text-on-surface-variant mt-0.5">${m.warehouseName} • ${m.notes}</p>
+            </div>
+            <span class="font-extrabold tabular-nums ${m.type === "INFLOW" ? "text-emerald-600" : "text-on-surface"}">${m.type === "INFLOW" ? "+" : ""}${m.qty} unit</span>
+          </div>
+        `).join("");
+
+      // Outstanding Center (Global vs Per-Gudang)
+      const scopedOutstanding = state.outstanding.filter((o) => {
+        if (o.status === "CLOSED") return false;
+        if (state.outstandingScope === "WAREHOUSE" && state.outstandingWarehouseId) {
+          return o.warehouseId === state.outstandingWarehouseId;
+        }
+        return true;
+      });
+      document.getElementById("out-po-count").textContent = scopedOutstanding.filter((o) => o.category === "PO").length;
+      document.getElementById("out-transit-count").textContent = scopedOutstanding.filter((o) => o.category === "TRANSIT").length;
+      document.getElementById("out-dispatch-count").textContent = scopedOutstanding.filter((o) => o.category === "DISPATCH").length;
+      document.getElementById("out-rma-count").textContent = scopedOutstanding.filter((o) => o.category === "RMA" || o.status === "DISCREPANCY").length;
+
+      const outList = document.getElementById("outstanding-items-list");
+      outList.innerHTML = scopedOutstanding.length === 0
+        ? `<p class="text-xs text-on-surface-variant text-center py-4">Tidak ada item outstanding aktif pada cakupan ini.</p>`
+        : scopedOutstanding.map((o) => {
+          const agingDays = Math.max(0, Math.floor((Date.now() - (o.createdAtMs || Date.now())) / 86400000));
+          return `
+            <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl border border-slate-200/80 bg-white text-xs">
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded bg-surface-container-high font-bold text-[10px]">${o.category}</span>
+                  <span class="font-bold">${o.title}</span>
+                </div>
+                <p class="text-[11px] text-on-surface-variant mt-0.5">${o.warehouseName} • ${o.subtitle} • Aging: ${agingDays} hari</p>
+              </div>
+              ${o.category === "PO" ? `<button type="button" onclick="confirmReceivePO('${o.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold text-[11px]">Terima PO</button>` : ""}
+            </div>
+          `;
+        }).join("");
+
+      // Transfers List
+      const trfList = document.getElementById("transfers-list");
+      trfList.innerHTML = state.transfers.length === 0
+        ? `<p class="text-xs text-on-surface-variant text-center py-6">Belum ada dokumen transfer antar-gudang.</p>`
+        : state.transfers.map((t) => `
+          <div class="p-3.5 rounded-xl border border-slate-200/80 bg-surface-container-low/40 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${t.status === "IN_TRANSIT" ? "bg-amber-100 text-amber-600" : t.status === "DISCREPANCY" ? "bg-error-container text-error" : "bg-emerald-100 text-emerald-600"}">${t.status}</span>
+                <span class="font-extrabold">${t.productName} (${t.qty} unit)</span>
+              </div>
+              <p class="text-[11px] text-on-surface-variant mt-1">${t.sourceWarehouseName} → ${t.destWarehouseName} • Kurir: ${t.courier}</p>
+            </div>
+            ${t.status === "IN_TRANSIT"
+              ? `<button type="button" onclick="confirmReceiveTransfer('${t.id}')" class="px-3 py-2 rounded-xl bg-secondary text-white font-bold text-xs">Konfirmasi Terima</button>`
+              : `<span class="font-bold text-on-surface-variant">Diterima: ${t.receivedQty ?? t.qty} unit</span>`}
+          </div>
+        `).join("");
+
+      // Stores Directory
+      const storesGrid = document.getElementById("stores-directory-grid");
+      storesGrid.innerHTML = state.stores.length === 0
+        ? `<div class="col-span-full bg-white rounded-2xl p-8 border border-slate-200/70 text-center text-xs text-on-surface-variant">Belum ada mitra toko luar kota terdaftar. Klik <strong>+ Toko Mitra</strong> untuk menambahkan.</div>`
+        : state.stores.map((s) => {
+          const pct = s.creditLimit > 0 ? Math.min(100, Math.round(((s.usedCredit || 0) / s.creditLimit) * 100)) : 0;
+          const isMacet = (s.overdueAmount || 0) > 0;
+          return `
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/70 shadow-sm space-y-3">
+              <div class="flex items-start justify-between">
+                <div>
+                  <h3 class="font-extrabold text-sm">${s.name}</h3>
+                  <p class="text-xs text-on-surface-variant">${s.city}, ${s.region}</p>
+                </div>
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${isMacet ? "bg-error-container text-error" : "bg-emerald-50 text-emerald-600"}">
+                  ${isMacet ? "MACET / HOLD" : "LANCAR"}
+                </span>
+              </div>
+              <div class="bg-surface-container-low rounded-xl p-3 space-y-1.5 text-xs">
+                <div class="flex justify-between">
+                  <span class="text-on-surface-variant">Piutang Terpakai:</span>
+                  <span class="font-extrabold tabular-nums">${rupiah(s.usedCredit)} / ${rupiah(s.creditLimit)}</span>
+                </div>
+                <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                  <div class="h-full ${isMacet || pct >= 90 ? "bg-error" : "bg-secondary"}" style="width:${pct}%"></div>
+                </div>
+                ${isMacet ? `<p class="text-[11px] font-bold text-error pt-1">Menunggak: ${rupiah(s.overdueAmount)}</p>` : ""}
+              </div>
+              <div class="flex gap-2">
+                <button type="button" onclick="openModal('modal-payment')" class="flex-1 py-2 rounded-xl bg-primary text-white text-xs font-bold">Catat Bayar</button>
+                <button type="button" onclick="markStoreOverdue('${s.id}')" class="px-3 py-2 rounded-xl bg-error-container text-error text-xs font-bold">Tandai Macet</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+      // Finance Accounts & P&L
+      const accList = document.getElementById("finance-accounts-list");
+      accList.innerHTML = state.accounts.length === 0
+        ? `<p class="text-xs text-on-surface-variant py-4 text-center">Belum ada rekening kas/bank.</p>`
+        : state.accounts.map((a) => `
+          <div class="flex items-center justify-between p-3 rounded-xl bg-surface-container-low text-xs">
+            <span class="font-bold">${a.name}</span>
+            <span class="font-extrabold tabular-nums text-secondary">${rupiah(a.balance)}</span>
+          </div>
+        `).join("");
+
+      const salesRev = state.finances.filter((f) => f.type === "SALE").reduce((a, b) => a + (b.amount || 0), 0);
+      const salesCogs = state.finances.filter((f) => f.type === "SALE").reduce((a, b) => a + (b.cogs || 0), 0);
+      const expTotal = state.finances.filter((f) => f.type === "EXPENSE").reduce((a, b) => a + (b.amount || 0), 0);
+      document.getElementById("pnl-revenue").textContent = rupiah(salesRev);
+      document.getElementById("pnl-cogs").textContent = rupiah(salesCogs);
+      document.getElementById("pnl-expense").textContent = rupiah(expTotal);
+      document.getElementById("pnl-net").textContent = rupiah(salesRev - salesCogs - expTotal);
+
+      const finList = document.getElementById("finance-ledger-list");
+      finList.innerHTML = state.finances.length === 0
+        ? `<p class="text-xs text-on-surface-variant text-center py-6">Belum ada transaksi keuangan tercatat.</p>`
+        : state.finances.slice(0, 15).map((f) => `
+          <div class="flex items-center justify-between p-3 rounded-xl bg-surface-container-low text-xs">
+            <div>
+              <span class="font-bold">${f.category}</span>
+              <span class="block text-[10px] text-on-surface-variant">${f.type}</span>
+            </div>
+            <span class="font-extrabold tabular-nums ${f.type === "EXPENSE" ? "text-error" : "text-emerald-600"}">
+              ${f.type === "EXPENSE" ? "-" : "+"}${rupiah(f.amount)}
+            </span>
+          </div>
+        `).join("");
+    }
+
+    // ================= UI NAVIGATION & MODALS =================
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll(".tab-view").forEach((v) => v.classList.add("hidden"));
+        document.getElementById(target).classList.remove("hidden");
+        document.querySelectorAll(".nav-btn").forEach((b) => {
+          b.classList.remove("text-secondary", "font-bold");
+          b.classList.add("text-on-surface-variant", "font-semibold");
+        });
+        btn.classList.add("text-secondary", "font-bold");
+        btn.classList.remove("text-on-surface-variant", "font-semibold");
+      });
+    });
+
+    document.getElementById("global-warehouse-filter").addEventListener("change", (e) => {
+      state.selectedWarehouse = e.target.value;
+      renderAll();
+    });
+
+    document.getElementById("outstanding-warehouse-select").addEventListener("change", (e) => {
+      state.outstandingWarehouseId = e.target.value;
+      renderAll();
+    });
+
+    document.getElementById("stock-search-input").addEventListener("input", renderAll);
+
+    window.setOutstandingScope = (scope) => {
+      state.outstandingScope = scope;
+      const gBtn = document.getElementById("scope-global-btn");
+      const wBtn = document.getElementById("scope-warehouse-btn");
+      const whSel = document.getElementById("outstanding-warehouse-select");
+      if (scope === "GLOBAL") {
+        gBtn.className = "px-3 py-1 rounded-lg bg-white text-xs font-bold text-on-surface shadow-sm";
+        wBtn.className = "px-3 py-1 rounded-lg text-xs font-bold text-on-surface-variant";
+        whSel.classList.add("hidden");
+      } else {
+        wBtn.className = "px-3 py-1 rounded-lg bg-white text-xs font-bold text-on-surface shadow-sm";
+        gBtn.className = "px-3 py-1 rounded-lg text-xs font-bold text-on-surface-variant";
+        whSel.classList.remove("hidden");
+      }
+      renderAll();
+    };
+
+    window.switchMasterTab = (tab) => {
+      ["warehouse", "product", "store", "account"].forEach((t) => {
+        document.getElementById(`form-${t}`).classList.toggle("hidden", t !== tab);
+        const btn = document.getElementById(`mtab-${t}`);
+        btn.className = t === tab ? "py-1.5 rounded-lg bg-white shadow-sm" : "py-1.5 rounded-lg text-on-surface-variant";
+      });
+    };
+
+    window.openModal = (modalId, masterSubTab) => {
+      document.getElementById(modalId).classList.remove("hidden");
+      if (masterSubTab) window.switchMasterTab(masterSubTab);
+    };
+
+    window.closeModals = () => {
+      document.querySelectorAll(".modal-backdrop").forEach((m) => m.classList.add("hidden"));
+    };
+
+    window.toggleOutflowTarget = () => {
+      const ch = document.getElementById("outflow-channel").value;
+      document.getElementById("outflow-account-wrap").classList.toggle("hidden", ch === "B2B_CREDIT");
+      document.getElementById("outflow-store-wrap").classList.toggle("hidden", ch !== "B2B_CREDIT");
+    };
+
+    initListeners();
+  </script>
+</body>
+</html>
